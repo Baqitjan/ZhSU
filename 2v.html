@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Голосовой Ассистент - Университет</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', 'Segoe UI', sans-serif;
+            background: linear-gradient(180deg, #f5f5f5 0%, #e8e8e8 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: #2c3e50;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Шапка университета */
+        .university-header {
+            position: absolute;
+            top: 0;
+            width: 100%;
+            background: white;
+            border-bottom: 3px solid #1a3a52;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .uni-logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #1a3a52;
+            text-decoration: none;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .uni-info {
+            text-align: right;
+            font-size: 0.85rem;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .uni-info p {
+            margin: 2px 0;
+        }
+
+        /* Кнопка переключения языка */
+        .language-switcher {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .language-btn {
+            padding: 8px 12px;
+            border: 2px solid #1a3a52;
+            background: white;
+            color: #1a3a52;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            outline: none;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .language-btn:hover {
+            background: #f0f5f8;
+        }
+
+        .language-btn.active {
+            background: #1a3a52;
+            color: white;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+            padding: 20px;
+            margin-top: 100px;
+            max-width: 800px;
+        }
+
+        .header {
+            text-align: center;
+            color: #1a3a52;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        .header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            font-family: 'Poppins', sans-serif;
+            line-height: 1.2;
+        }
+
+        .header .subtitle {
+            font-size: 0.95rem;
+            color: #666;
+            font-style: italic;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+
+        .header p {
+            font-size: 1rem;
+            color: #555;
+            line-height: 1.7;
+            font-weight: 400;
+        }
+
+        .microphone-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 30px;
+        }
+
+        /* Кнопка микрофона */
+        .microphone-btn {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            border: 3px solid #1a3a52;
+            background: white;
+            color: #1a3a52;
+            font-size: 60px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 8px 25px rgba(26, 58, 82, 0.15);
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 2;
+            outline: none;
+        }
+
+        .microphone-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 12px 35px rgba(26, 58, 82, 0.25);
+            background: #f0f5f8;
+        }
+
+        .microphone-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Пульсирующие кольца вокруг кнопки */
+        .pulse-rings {
+            position: absolute;
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 1;
+        }
+
+        .ring {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 3px solid rgba(26, 58, 82, 0.3);
+            top: 0;
+            left: 0;
+        }
+
+        .ring1 {
+            animation: pulse 1.5s ease-out infinite;
+        }
+
+        .ring2 {
+            animation: pulse 1.5s ease-out infinite 0.5s;
+        }
+
+        .ring3 {
+            animation: pulse 1.5s ease-out infinite 1s;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(2);
+                opacity: 0;
+            }
+        }
+
+        /* Активное состояние */
+        .microphone-btn.active {
+            background: #1a3a52;
+            color: white;
+            animation: activeGlow 0.6s ease-in-out infinite;
+        }
+
+        @keyframes activeGlow {
+            0%, 100% {
+                box-shadow: 0 8px 25px rgba(26, 58, 82, 0.3);
+            }
+            50% {
+                box-shadow: 0 12px 40px rgba(26, 58, 82, 0.5);
+            }
+        }
+
+        /* Вспомогательные волны звука */
+        .sound-waves {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        .sound-wave {
+            width: 3px;
+            background: rgba(26, 58, 82, 0.6);
+            border-radius: 2px;
+            animation: soundWave 0.6s ease-in-out infinite;
+        }
+
+        .sound-wave:nth-child(1) {
+            height: 20px;
+            animation-delay: 0s;
+        }
+
+        .sound-wave:nth-child(2) {
+            height: 30px;
+            animation-delay: 0.1s;
+        }
+
+        .sound-wave:nth-child(3) {
+            height: 40px;
+            animation-delay: 0.2s;
+        }
+
+        .sound-wave:nth-child(4) {
+            height: 30px;
+            animation-delay: 0.3s;
+        }
+
+        .sound-wave:nth-child(5) {
+            height: 20px;
+            animation-delay: 0.4s;
+        }
+
+        .microphone-btn:not(.active) .sound-waves {
+            display: none;
+        }
+
+        @keyframes soundWave {
+            0% {
+                height: 10px;
+                opacity: 0.5;
+            }
+            50% {
+                height: 50px;
+            }
+            100% {
+                height: 10px;
+                opacity: 0.5;
+            }
+        }
+
+        /* Текстовый статус */
+        .status {
+            text-align: center;
+            color: #1a3a52;
+            font-size: 1rem;
+            min-height: 30px;
+            animation: fadeIn 0.5s ease-out;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+        }
+
+        .status.listening {
+            color: #27ae60;
+        }
+
+        .status.processing {
+            color: #e67e22;
+        }
+
+        .status.error {
+            color: #c0392b;
+        }
+
+        /* Транскрипция */
+        .transcript {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-left: 4px solid #1a3a52;
+            border-radius: 5px;
+            padding: 25px;
+            max-width: 600px;
+            min-height: 100px;
+            color: #2c3e50;
+            font-size: 1rem;
+            animation: slideUp 0.6s ease-out;
+            line-height: 1.8;
+            font-weight: 400;
+            letter-spacing: 0.2px;
+        }
+
+        .transcript.empty {
+            color: #999;
+            font-style: italic;
+        }
+
+        /* Ответ ИИ */
+        .ai-response {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-left: 4px solid #27ae60;
+            border-radius: 5px;
+            padding: 25px;
+            max-width: 600px;
+            color: #2c3e50;
+            font-size: 1rem;
+            animation: slideUp 0.6s ease-out;
+            max-height: 200px;
+            overflow-y: auto;
+            line-height: 1.8;
+            font-weight: 400;
+            letter-spacing: 0.2px;
+        }
+
+        .ai-response strong {
+            color: #1a3a52;
+            display: block;
+            margin-bottom: 10px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .ai-response.hidden {
+            display: none;
+        }
+
+        /* Анимации */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Скролл для длинного текста */
+        .transcript::-webkit-scrollbar,
+        .ai-response::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .transcript::-webkit-scrollbar-track,
+        .ai-response::-webkit-scrollbar-track {
+            background: #f5f5f5;
+            border-radius: 10px;
+        }
+
+        .transcript::-webkit-scrollbar-thumb,
+        .ai-response::-webkit-scrollbar-thumb {
+            background: #1a3a52;
+            border-radius: 10px;
+        }
+
+        .transcript::-webkit-scrollbar-thumb:hover,
+        .ai-response::-webkit-scrollbar-thumb:hover {
+            background: #0f1f2e;
+        }
+
+        /* Мобильная оптимизация */
+        @media (max-width: 768px) {
+            .university-header {
+                padding: 15px;
+            }
+
+            .header-content {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .uni-info {
+                text-align: center;
+            }
+
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .container {
+                margin-top: 130px;
+            }
+
+            .microphone-btn {
+                width: 120px;
+                height: 120px;
+                font-size: 48px;
+            }
+
+            .pulse-rings {
+                width: 120px;
+                height: 120px;
+            }
+
+            .transcript,
+            .ai-response {
+                max-width: 90vw;
+                padding: 20px;
+                font-size: 0.95rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="university-header">
+        <div class="header-content">
+            <div class="uni-logo">🎓 Университет</div>
+            <div class="language-switcher">
+                <button class="language-btn active" data-lang="ru" id="langBtnRu">РУ</button>
+                <button class="language-btn" data-lang="en" id="langBtnEn">EN</button>
+                <button class="language-btn" data-lang="kk" id="langBtnKk">КК</button>
+            </div>
+            <div class="uni-info">
+                <p><strong data-i18n="system_name">Голосовой Ассистент</strong></p>
+                <p data-i18n="system_desc">Система поддержки студентов</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1 data-i18n="title">Голосовой Ассистент</h1>
+            <p class="subtitle" data-i18n="subtitle">Интеллектуальная система помощи</p>
+            <p data-i18n="description">Используйте голосовые команды для получения справочной информации и поддержки</p>
+        </div>
+
+        <div class="microphone-section">
+            <div style="position: relative; width: 150px; height: 150px;">
+                <div class="pulse-rings">
+                    <div class="ring ring1"></div>
+                    <div class="ring ring2"></div>
+                    <div class="ring ring3"></div>
+                </div>
+                <button class="microphone-btn" id="micBtn" title="Активировать микрофон">
+                    🎤
+                    <div class="sound-waves">
+                        <div class="sound-wave"></div>
+                        <div class="sound-wave"></div>
+                        <div class="sound-wave"></div>
+                        <div class="sound-wave"></div>
+                        <div class="sound-wave"></div>
+                    </div>
+                </button>
+            </div>
+
+            <div class="status" id="status" data-i18n="status_initial">Нажмите на микрофон для начала</div>
+        </div>
+
+        <div class="transcript empty" id="transcript" data-i18n="transcript_placeholder">
+            Здесь будет отображаться ваша речь...
+        </div>
+
+        <div class="ai-response hidden" id="aiResponse">
+            <strong data-i18n="ai_response_title">Ответ системы:</strong>
+            <p id="responseText"></p>
+        </div>
+    </div>
+
+    <script>
+        // Словари переводов
+        const translations = {
+            ru: {
+                system_name: 'Голосовой Ассистент',
+                system_desc: 'Система поддержки студентов',
+                title: 'Голосовой Ассистент',
+                subtitle: 'Интеллектуальная система помощи',
+                description: 'Используйте голосовые команды для получения справочной информации и поддержки',
+                status_initial: 'Нажмите на микрофон для начала',
+                status_listening: '🔴 Слушаю ваш вопрос...',
+                status_processing: '⏳ Обработка запроса...',
+                status_ready: '✅ Готов к следующему запросу',
+                status_done: '✅ Готов к следующему запросу',
+                status_error: '❌ Ошибка: ',
+                transcript_placeholder: 'Здесь будет отображаться ваша речь...',
+                ai_response_title: 'Ответ системы:',
+                error_network: 'Проблема с сетью',
+                error_audio_capture: 'Микрофон недоступен',
+                error_not_allowed: 'Доступ к микрофону запрещен',
+                error_no_speech: 'Речь не обнаружена',
+                error_processing: 'Ошибка обработки запроса',
+                response1: 'Спасибо за ваш вопрос. Я обработал вашу команду и готов помочь.',
+                response2: 'Ваш запрос получен. Обработка завершена успешно.',
+                response3: 'Я понял вашу команду. Готов предоставить необходимую информацию.',
+                response4: 'Запрос принят. Система готова к использованию.',
+                response5: 'Благодарю за обращение. Ваша команда обработана.'
+            },
+            en: {
+                system_name: 'Voice Assistant',
+                system_desc: 'Student Support System',
+                title: 'Voice Assistant',
+                subtitle: 'Intelligent Help System',
+                description: 'Use voice commands to get reference information and support',
+                status_initial: 'Click the microphone to start',
+                status_listening: '🔴 Listening to your question...',
+                status_processing: '⏳ Processing request...',
+                status_ready: '✅ Ready for next request',
+                status_done: '✅ Ready for next request',
+                status_error: '❌ Error: ',
+                transcript_placeholder: 'Your speech will appear here...',
+                ai_response_title: 'System Response:',
+                error_network: 'Network problem',
+                error_audio_capture: 'Microphone unavailable',
+                error_not_allowed: 'Microphone access denied',
+                error_no_speech: 'Speech not detected',
+                error_processing: 'Request processing error',
+                response1: 'Thank you for your question. I have processed your command and am ready to help.',
+                response2: 'Your request received. Processing completed successfully.',
+                response3: 'I understood your command. Ready to provide necessary information.',
+                response4: 'Request accepted. System is ready to use.',
+                response5: 'Thank you for reaching out. Your command has been processed.'
+            },
+            kk: {
+                system_name: 'Дауыстық Ассистент',
+                system_desc: 'Студенттерді қолдау жүйесі',
+                title: 'Дауыстық Ассистент',
+                subtitle: 'Ынамдылық көмек жүйесі',
+                description: 'Анықтама ақпараты және қолдау алу үшін дауыстық командаларын пайдаланыңыз',
+                status_initial: 'Басталау үшін микрофонды басыңыз',
+                status_listening: '🔴 Сіздің сұрағыңызды тыңдап отырмын...',
+                status_processing: '⏳ Сұранысты өңдеу...',
+                status_ready: '✅ Келесі сұранысқа дайын',
+                status_done: '✅ Келесі сұранысқа дайын',
+                status_error: '❌ Қате: ',
+                transcript_placeholder: 'Сіздің сөйлеуіңіз осында көрсетіледі...',
+                ai_response_title: 'Жүйенің жауабы:',
+                error_network: 'Желі проблемасы',
+                error_audio_capture: 'Микрофон қолжетімсіз',
+                error_not_allowed: 'Микрофонға қатынас жоққа шығарылды',
+                error_no_speech: 'Сөйлеу анықталмады',
+                error_processing: 'Сұранысты өңдеу қателігі',
+                response1: 'Сіздің сұрағыңыз үшін рахмет. Өз командаңызды өңдедім және көмектесуге дайынмын.',
+                response2: 'Сіздің сұранысыңыз қабылданды. Өңдеу сәтті аяқталды.',
+                response3: 'Сіздің командаңызды түсіндім. Қажет ақпараттан беруге дайынмын.',
+                response4: 'Сұрау қабылданды. Жүйе пайдалануға дайын.',
+                response5: 'Қосылғаныңыз үшін рахмет. Сіздің командаңыз өңделді.'
+            }
+        };
+
+        let currentLanguage = localStorage.getItem('language') || 'ru';
+
+        // Функция для перевода текста
+        function t(key) {
+            return translations[currentLanguage][key] || key;
+        }
+
+        // Функция для обновления всех текстов на странице
+        function updateLanguage() {
+            // Обновляем все элементы с data-i18n атрибутом
+            document.querySelectorAll('[data-i18n]').forEach(element => {
+                const key = element.getAttribute('data-i18n');
+                element.textContent = t(key);
+            });
+
+            // Обновляем язык микрофонного движка
+            if (recognition) {
+                recognition.lang = currentLanguage === 'ru' ? 'ru-RU' : currentLanguage === 'en' ? 'en-US' : 'kk-KZ';
+            }
+
+            // Сохраняем язык в localStorage
+            localStorage.setItem('language', currentLanguage);
+
+            // Обновляем активную кнопку языка
+            document.querySelectorAll('.language-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            const activeBtn = document.querySelector(`[data-lang="${currentLanguage}"]`);
+            if (activeBtn) {
+                activeBtn.classList.add('active');
+            }
+        }
+
+        // Инициализируем язык при загрузке страницы
+        document.addEventListener('DOMContentLoaded', () => {
+            updateLanguage();
+            
+            // Регистрируем обработчики клика на кнопки языков
+            document.querySelectorAll('.language-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    currentLanguage = btn.getAttribute('data-lang');
+                    updateLanguage();
+                });
+            });
+        });
+
+        const micBtn = document.getElementById('micBtn');
+        const status = document.getElementById('status');
+        const transcript = document.getElementById('transcript');
+        const aiResponse = document.getElementById('aiResponse');
+        const responseText = document.getElementById('responseText');
+
+        let isListening = false;
+        let recognition = null;
+
+        // Проверка поддержки Web Speech API
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+        if (SpeechRecognition) {
+            recognition = new SpeechRecognition();
+            recognition.lang = currentLanguage === 'ru' ? 'ru-RU' : 'en-US';
+            recognition.continuous = false;
+            recognition.interimResults = true;
+
+            recognition.onstart = () => {
+                isListening = true;
+                micBtn.classList.add('active');
+                status.textContent = t('status_listening');
+                status.className = 'status listening';
+                transcript.textContent = '';
+                transcript.classList.remove('empty');
+            };
+
+            recognition.onresult = (event) => {
+                let interimTranscript = '';
+                let finalTranscript = '';
+
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    const transcript_part = event.results[i][0].transcript;
+
+                    if (event.results[i].isFinal) {
+                        finalTranscript += transcript_part + ' ';
+                    } else {
+                        interimTranscript += transcript_part;
+                    }
+                }
+
+                const displayText = finalTranscript || interimTranscript;
+                transcript.textContent = displayText || t('status_processing');
+
+                if (finalTranscript) {
+                    handleUserInput(finalTranscript.trim());
+                }
+            };
+
+            recognition.onerror = (event) => {
+                micBtn.classList.remove('active');
+                isListening = false;
+
+                const errorMessages = {
+                    'network': t('error_network'),
+                    'audio-capture': t('error_audio_capture'),
+                    'not-allowed': t('error_not_allowed'),
+                    'no-speech': t('error_no_speech')
+                };
+
+                status.textContent = t('status_error') + (errorMessages[event.error] || 'Error');
+                status.className = 'status error';
+            };
+
+            recognition.onend = () => {
+                isListening = false;
+                micBtn.classList.remove('active');
+                status.textContent = t('status_done');
+                status.className = 'status';
+            };
+        } else {
+            status.textContent = '⚠️ Web Speech API not supported in your browser';
+            status.className = 'status error';
+            micBtn.disabled = true;
+        }
+
+        // Обработка клика по кнопке
+        micBtn.addEventListener('click', () => {
+            if (!recognition) return;
+
+            if (isListening) {
+                recognition.stop();
+            } else {
+                aiResponse.classList.add('hidden');
+                recognition.start();
+            }
+        });
+
+        // Обработка ввода пользователя
+        async function handleUserInput(input) {
+            status.textContent = t('status_processing');
+            status.className = 'status processing';
+
+            try {
+                // Здесь подключите ваш API для обработки голоса
+                // Пример с mock данными:
+                setTimeout(() => {
+                    const responses = [
+                        t('response1'),
+                        t('response2'),
+                        t('response3'),
+                        t('response4'),
+                        t('response5')
+                    ];
+                    
+                    const response = responses[Math.floor(Math.random() * responses.length)];
+                    showAIResponse(response);
+                    status.textContent = t('status_ready');
+                    status.className = 'status';
+                }, 1000);
+            } catch (error) {
+                status.textContent = t('error_processing');
+                status.className = 'status error';
+            }
+        }
+
+        // Показ ответа ИИ
+        function showAIResponse(response) {
+            responseText.textContent = response;
+            aiResponse.classList.remove('hidden');
+            
+            // Проговаривание ответа
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(response);
+                utterance.lang = currentLanguage === 'ru' ? 'ru-RU' : 'en-US';
+                utterance.rate = 0.95;
+                speechSynthesis.speak(utterance);
+            }
+        }
+
+        // Инициализация
+        console.log('Voice Assistant loaded and ready to use');
+    </script>
+</body>
+</html>
